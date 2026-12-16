@@ -27,13 +27,15 @@ team. Replace Pending only after a real team decision or observed result.
 - The optional Needs follow-up marker would add a stored boolean, a pending-only toggle and a read-only indicator after a decision. It would require checks for set, clear, restart, matching views and rejected edits on closed records.
 - Deferred because the finishing period had already passed. Keep the original four stories stable for handoff. There is no extra status or automatic message. No flag implementation or separate customer sign-off is claimed.
 
-## Final acceptance: Pending
+## Review 4 simulated acceptance
 
-- Chosen revision / reproducible setup: Pending.
-- Happy path, rejected action and restart evidence: [Review 3](../README.md#review-3--integrated-build).
-- Simulated customer's acceptance / remaining gaps: Pending.
-- Real peer issue, meaningful change and retest: Not yet evidenced; AI is not a peer.
-- Solo contribution and AI assistance are documented in the project record.
+**Conditional acceptance for the fictional staff workflow.** This assessment applies Maya’s prepared criteria to the [clean-copy results](../review-4-browser.txt) and [automated tests](../review-4-tests.txt). It is an AI review of the scenario. No human interview or independent sign-off occurred.
 
-Keep proposed, agreed, implemented and checked distinct. A recorded agreement
-is not a passing test. A passing test is not evidence of a real human review.
+| Customer expectation | Evidence and outcome |
+| --- | --- |
+| Register a city bike | Blank problem rejected. Correcting it created BB-0003 with an ID and pending status. |
+| Find it after restart | The tag reopened Wheel noise after a Flask restart. The revised calendar estimate selected just that bike. |
+| Keep decisions consistent | A direct attempt to complete a pending job returned 422 without changing the database. Accepted work required an estimate. Declining another bike moved it to History. |
+| Explain the handoff | After a second restart the completed record retained the work. Its [receipt](../review-4-receipt.png) showed the bike, diagnosis, work and $0.00 without another rider’s details. |
+
+The agreed workflow appears met for local synthetic records. The follow-up marker remains deferred. A physical print, real staff usability, independent review and a peer retry remain unverified. The [handoff guide](../HANDOFF.md) identifies the tested revision and task. [Review 4](../README.md#review-4--improve-and-hand-off) separates student decisions from AI implementation.

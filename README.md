@@ -1,6 +1,20 @@
 # Bench & Bolt
 **IS218 · Section 001 · Group Customer Studio**
 
+## Review 4 — Improve and Hand Off
+
+[Download tested code](https://github.com/timothyson39-wq/bench-and-bolt/archive/885696441e902ea8223dd2f8ba45a5c183cffa16.zip) · [Setup and pickup task](HANDOFF.md) · [Code change](https://github.com/timothyson39-wq/bench-and-bolt/commit/885696441e902ea8223dd2f8ba45a5c183cffa16) · [Simulated acceptance](customer-kit/CUSTOMER-NOTES.md)
+
+**Changed** — When a rider comes back, the employee needs to show one repair. On the Review 3 build, opening the first tag receipt with two pending bikes displayed both riders. The new receipt fetches one saved inquiry, has no edit forms and hides desk controls when printing.
+
+**Checked** — Codex reproduced the problem on the earlier revision and ran the same two-rider check on the new build. The [regression test](test_workflow.py) found only the selected rider on the receipt. [21 tests passed](review-4-tests.txt). The [Chrome check](review-4-browser.txt) also reopened a completed repair after restart, confirmed the other rider was absent and generated a PDF. These checks used an extracted copy, a fresh Python environment and temporary databases.
+
+**Next** — Demonstrate BB-0003 from intake through pickup. The print layout still needs a physical printer check. The optional follow-up marker remains deferred.
+
+**My contribution** — I chose a physical tag linked to a unique ID instead of collecting phone numbers. I specified the pickup information, including the work performed and the fee even when it is zero. Codex identified the receipt problem, implemented the fix and ran the checks. I worked independently. There was no classmate issue, peer retry or teammate review.
+
+![BB-0003 pickup receipt with the selected bike and zero fee](review-4-receipt.png)
+
 ## Review 3 — Integrated Build
 
 [Run locally](#run-locally) · [Download source](https://github.com/timothyson39-wq/bench-and-bolt/archive/refs/heads/main.zip) · [Workflow rules](workflow.py) · [Simulated customer decision](customer-kit/CUSTOMER-NOTES.md)
@@ -69,7 +83,7 @@ python -m venv .venv
 
 Open http://127.0.0.1:5182 locally. On Linux or macOS use python3 and .venv/bin/python instead. Use fictional data only. Ctrl+C stops the app. Run the last command again to reopen the same instance/shop.sqlite file. Keep this staff prototype on loopback.
 
-Run the following from the same folder. The optional browser check uses installed Google Chrome, launches a separate server on port 5183 with temporary records and refreshes the Review 3 screenshots.
+Run the following from the same folder. The optional browser check uses installed Google Chrome, launches a separate server on port 5183 with temporary records and refreshes the Review 4 receipt screenshot.
 
 ~~~powershell
 .venv\Scripts\python.exe -m pytest -q
