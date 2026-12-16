@@ -94,3 +94,50 @@ input,textarea{font-size:16px}
 .search button{white-space:nowrap;flex:none}
 .jump{display:none}
 @media(max-width:760px){.jump{display:inline-block;margin-top:10px}}
+
+nav,.actions,.estimate,.month{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+nav{padding-top:18px;gap:6px}
+nav a,.month a{text-decoration:none;padding:9px 16px;border-radius:24px}
+nav a:hover,.month a,.secondary{background:#e4ece5;color:var(--ink)}
+nav a[aria-current],.secondary:hover{background:var(--green);color:white}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px}
+.filters label,.estimate label{min-width:0}
+select{display:block;width:100%;min-height:44px;margin-top:5px;background:white;border:1px solid #bfcac3;border-radius:9px;font:inherit;color:inherit;padding:6px}
+.actions,.estimate{margin:15px 0}
+.actions button{font-size:14px;padding:10px 15px}
+.estimate{align-items:end}
+.estimate label{flex:1 1 180px}
+.finish{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.permalink{display:inline-block;margin-top:14px}
+details{scroll-margin-top:18px}
+.inside{overflow-wrap:anywhere}
+.badge.accepted{background:#deecfc;color:#154273}
+.accepted:before{background:#3b78c6}
+.badge.completed{background:#d6f1df;color:#195738}
+.completed:before{background:#298554}
+.badge.declined{background:#f5e4de;color:#903623}
+.declined:before{background:#bb5133}
+.due{color:#265e4a}
+.month{margin-bottom:20px}
+.month a:last-child{margin-left:auto}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:14px}
+.calendar>b,.blank{background:#f3f6f2;padding:10px}
+.cell{min-height:115px;background:white;padding:8px}
+.cell strong span{display:none}
+.cell a{display:flex;justify-content:space-between;text-decoration:none;border-radius:5px;margin-top:4px;padding:5px;font-size:13px}
+.cell a:hover{text-decoration:underline}
+.cell.today{box-shadow:inset 0 0 0 2px var(--green)}
+.registered{background:#e0efff;color:#164880}
+.preferred_day{background:#fff0cf;color:#784817}
+.estimate_day{background:#e2f3da;color:#22582d}
+@media(max-width:930px){
+.calendar{display:block}
+.calendar>b,.blank{display:none}
+.cell{min-height:0;border-bottom:1px solid var(--line)}
+.cell strong span{display:inline}
+.month{gap:6px}
+.month h2{font-size:18px}
+.month a,nav a{font-size:14px;padding:10px}
+.cell a{padding:10px}
+}
+@media(max-width:430px){.filters{grid-template-columns:1fr}.month a:last-child{margin:0}dl{grid-template-columns:90px 1fr}}

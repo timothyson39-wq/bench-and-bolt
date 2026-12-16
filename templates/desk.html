@@ -1,27 +1,16 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{% if saved %}{{tag(saved.id)}} · {% endif %}Bench &amp; Bolt | Repair desk</title>
-<link rel="stylesheet" href="{{url_for('static',filename='desk.css')}}">
-</head>
-<body>
-<header><div class="wrap bar">
-<a class="brand" href="/"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M20 0 38 10V30L20 40 2 30V10Z"/><path fill="#192b29" d="M24 4 9 23h10l-3 13 15-20H21Z"/></svg>Bench &amp; Bolt</a>
-<span class="date">{{today}}</span><span class="local">Staff desk</span></div></header>
-<main class="wrap">
-<div class="hero"><div><h1>Repair desk</h1><p>Register walk-ins and track incoming bikes.</p><a class="jump" href="#queue">Jump to queue ↓</a></div>
-<img src="/static/bike.svg" alt="" width="240" height="114"></div>
+{% extends "base.html" %}
+{% block content %}
 {% if saved %}
 <section class="receipt" role="status">
-<div><small>Request saved</small><h2>{{tag(saved.id)}}</h2></div>
+<div><small>Repair tag</small><h2>{{tag(saved.id)}}</h2></div>
 <div><strong>{{saved.rider}} · {{saved.bike_type|title}} bike{% if saved.model %} · {{saved.model}}{% endif %}</strong>
-<p>{{saved.status}} · Write the ID on the bike tag before inspection.</p></div>
-<a href="/">Done</a></section>
+<p>{{saved.status}} · {% if saved.status=='Pending review' %}Write the ID on the bike tag before inspection.{% elif saved.status=='Accepted' %}{{'Estimated finish ' ~ (saved.estimate_day|day) if saved.estimate_day else 'Estimate required'}}{% elif saved.status=='Completed' %}Check the pickup summary.{% else %}No repair scheduled.{% endif %}</p></div>
+<a href="{{'/history' if history else '/'}}">Done</a></section>
 {% endif %}
 {% macro error(field) %}{% if field in errors %}<span class="error" id="{{field}}-error">{{errors[field]}}</span>{% endif %}{% endmacro %}
 {% macro attrs(field) %}{% if field in errors %}aria-invalid="true" aria-describedby="{{field}}-error" {% if field == errors|first %}autofocus{% endif %}{% endif %}{% endmacro %}
-<div class="grid">
+<div class="{{'wide' if history else 'grid'}}">
+{% if not history %}
 <section class="card"><h2>New walk-in</h2>
 <p class="hint">Use fictional names only. Leave out contact details.</p>
 <form action="/inquiries" method="post" novalidate>
@@ -40,22 +29,29 @@
 <p class="hint">A preference only. No appointment is booked.</p>
 <button class="save">Register request <span aria-hidden="true">→</span></button></form>
 </section>
-<section class="card queue" id="queue"><h2>Repair queue <span class="count">{{count}}</span></h2>
-<form class="search" action="/#queue" role="search">
-<input type="search" aria-label="Search by rider name or request ID" name="q" value="{{q}}" placeholder="Rider name or request ID">
-<button>Search</button></form>
-{% if q %}<p>{{rows|length}} results for “{{q}}” · <a href="/#queue">Clear search</a></p>{% endif %}
+{% endif %}
+<section class="card queue" id="queue"><h2>{{'All records' if full else 'Past repairs' if history else 'Repair queue'}} <span class="count">{{count}}</span></h2>
+<form action="{{'/history' if history else '/'}}#queue" role="search">
+<div class="search"><input type="search" aria-label="Search all records by rider or ID" name="q" value="{{q}}" placeholder="Search all by rider or ID"><button>Search</button></div>
+<div class="filters">
+<label>Status<select name="status"><option value="">Any status</option>{% for st in states %}<option {% if st==status %}selected{% endif %}>{{st}}</option>{% endfor %}</select></label>
+<label>Date type<select name="kind">{% for key,label in dates.items() %}<option value="{{key}}" {% if kind==key %}selected{% endif %}>{{label}}</option>{% endfor %}</select></label>
+<label>Filter date<input type="date" name="day" value="{{day}}"></label>
+<label>Sort by<select name="sort">{% for key,name in [('newest','Newest first'),('oldest','Oldest first'),('preferred_day','Preferred day'),('estimate_day','Estimate')] %}<option value="{{key}}" {% if sort==key %}selected{% endif %}>{{name}}</option>{% endfor %}</select></label>
+</div>
+<div class="actions"><button class="secondary">Apply filters</button><a href="{{'/history' if history else '/'}}#queue">Reset</a></div>
+</form>
+{% if full %}<p>Searching active repairs and History{% if day %} · {{dates[kind]}} {{day}}{% endif %}</p>{% endif %}
 {% for r in rows %}
-<details {% if saved and saved.id==r.id %}open{% endif %}>
-<summary><span class="number">{{tag(r.id)}}</span><span class="who"><strong>{{r.rider}}</strong><small>{{r.bike_type|title}} bike{% if r.model %} · {{r.model}}{% endif %}</small></span><span class="badge">{{r.status}}</span></summary>
+<details id="record-{{r.id}}" {% if saved and saved.id==r.id %}open{% endif %}>
+<summary><span class="number">{{tag(r.id)}}</span><span class="who"><strong>{{r.rider}}</strong><small>{{r.bike_type|title}} bike{% if r.model %} · {{r.model}}{% endif %}</small>{% if r.status=='Accepted' %}<small class="{{'due' if r.estimate_day else 'error'}}">{{'Est. ' ~ (r.estimate_day|day) if r.estimate_day else 'Estimate required'}}</small>{% endif %}</span><span class="badge {{r.status|lower}}">{{r.status}}</span></summary>
 <div class="inside"><b>Problem</b><p>{{r.problem}}</p>
 <dl><dt>Registered</dt><dd>{{r.registered_at|local_time}}</dd><dt>Preferred day</dt><dd>{{r.preferred_day|day}}</dd></dl>
-<a href="{{url_for('receipt',number=r.id)}}">View tag receipt</a></div>
+{% include 'actions.html' %}</div>
 </details>
 {% else %}
-<div class="empty">{% if q %}<h3>No matching repairs</h3><p>Check the name or try a full tag ID like BB-0042.</p>
-{% else %}<div class="ticket" aria-hidden="true">BB-0001</div><h3>No walk-ins yet</h3><p>Register a bike to create its tag and add it here.</p>{% endif %}</div>
+<div class="empty">{% if full or status %}<h3>No matching repairs</h3><p>Check the name or try a full tag ID like BB-0042.</p>
+{% elif history %}<h3>No past repairs</h3><p>Completed and declined requests will appear here.</p>{% else %}<div class="ticket" aria-hidden="true">BB-0001</div><h3>No walk-ins yet</h3><p>Register a bike to create its tag and add it here.</p>{% endif %}</div>
 {% endfor %}
 </section></div>
-<footer>Bench &amp; Bolt &nbsp; / &nbsp; Local prototype · Fictional records only</footer>
-</main></body></html>
+{% endblock %}

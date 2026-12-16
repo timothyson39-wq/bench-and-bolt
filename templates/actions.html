@@ -1,0 +1,32 @@
+{% set base='/inquiries/' ~ r.id %}
+{% if message and saved.id==r.id %}<p class="error" role="alert" tabindex="-1" autofocus>{{message}}</p>{% endif %}
+{% if allowed(r,'accept') %}
+<p>Inspect the bike before deciding. Declining is final.</p>
+<form class="actions" method="post" action="{{base}}/accept">
+<button>Accept repair</button><button class="secondary" formaction="{{base}}/decline" onclick="return confirm('Decline {{tag(r.id)}} and move it to History? This is final.')">Decline</button>
+</form>
+{% elif allowed(r,'estimate') %}
+<form method="post" action="{{base}}/estimate" class="estimate">
+<label>Estimated completion<input type="date" name="estimate_day" required value="{{r.estimate_day or ''}}"></label>
+<button>{{'Update' if r.estimate_day else 'Save'}} estimate</button>
+</form>
+<p class="hint">This estimate can change. It is not a booking.</p>
+{% if allowed(r,'complete') %}
+<form method="post" action="{{base}}/complete" class="finish">
+<h3>Finish repair</h3>
+{% set old=request.form if message and saved.id==r.id else {} %}
+<label>Diagnosis<input name="diagnosis" required value="{{old.get('diagnosis','')}}"></label>
+<label>Work performed<textarea name="work_done" required rows="2">{{old.get('work_done','')}}</textarea></label>
+<label>Final fee ($)<input name="fee" required inputmode="decimal" placeholder="0.00" value="{{old.get('fee','')}}"></label>
+<p class="hint">Use 0 for complimentary work. Completion is final.</p>
+<button class="save">Complete repair →</button>
+</form>
+{% endif %}
+{% elif r.status=='Completed' %}
+<h3>Pickup summary</h3>
+<dl><dt>Estimate</dt><dd>{{r.estimate_day|day}}</dd><dt>Diagnosis</dt><dd>{{r.diagnosis}}</dd>
+<dt>Work done</dt><dd>{{r.work_done}}</dd><dt>Final fee</dt><dd>${{r.fee_cents // 100}}.{{'%02d'|format(r.fee_cents % 100)}}</dd>
+<dt>Completed</dt><dd>{{r.completed_at|local_time}}</dd></dl>
+<p>Match the tag and bike before returning it to the rider.</p>
+{% else %}<p>Declined · Explain the decision to the rider. No work scheduled.</p>{% endif %}
+<a class="permalink" href="{{base}}">View tag receipt</a>

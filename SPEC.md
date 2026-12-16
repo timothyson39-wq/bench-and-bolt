@@ -1,6 +1,6 @@
 # Bench & Bolt | Walk-in repair desk
 
-The student approved these four stories in the [simulated interview](customer-kit/CUSTOMER-NOTES.md) on December 16, 2026. The checks below describe the target application. The [SQLite experiment](design/results.txt) covers selected storage rules only.
+The student approved these four stories in the [simulated interview](customer-kit/CUSTOMER-NOTES.md) on December 16, 2026. See the [integrated build](README.md#review-3--integrated-build) for observed results and limits.
 
 ## 1. Register a walk-in
 

@@ -1,0 +1,8 @@
+ * Serving Flask app 'app'
+ * Debug mode: off
+ * Serving Flask app 'app'
+ * Debug mode: off
+ * Serving Flask app 'app'
+ * Debug mode: off
+PASS: browser intake, invalid form focus, refresh, process restart, tag lookup, keyboard expansion, widths 1280/768/390/320
+PASS: acceptance, revised estimate, free repair, decline, filtered calendar, History after second restart and responsive pages

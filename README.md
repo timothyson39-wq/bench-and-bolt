@@ -1,6 +1,40 @@
 # Bench & Bolt
 **IS218 · Section 001 · Group Customer Studio**
 
+## Review 3 — Integrated Build
+
+[Run locally](#run-locally) · [Download source](https://github.com/timothyson39-wq/bench-and-bolt/archive/refs/heads/main.zip) · [Workflow rules](workflow.py) · [Simulated customer decision](customer-kit/CUSTOMER-NOTES.md)
+
+**Changed** — I wanted staff to inspect a walk-in before committing to a repair. The desk now lets staff accept first, then enter and revise an estimate. A missing estimate stays visible. The calendar separates the rider’s preferred day from the shop’s estimate. Staff can locate the finished bike by its tag and explain the work and fee at pickup.
+
+**Checked** — [20 pytest cases](review-3-tests.txt) and a [Chrome run](review-3-browser.txt) passed with synthetic records. No peer or teammate review took place.
+
+**Next** — Repeat the handoff from a fresh copy, document remaining limits and prepare the final demonstration.
+
+### Follow BB-0003 through the shop
+
+| Step | Expected and observed in Chrome |
+| --- | --- |
+| [Register](review-3-queue.png) | A blank problem kept the count at two. Correcting it created BB-0003, a city bike with wheel noise. Refresh preserved three entries. |
+| Locate | After restarting Flask, a tag search returned one row. Enter expanded its original description. |
+| Decide | Accepting prompted for an estimate. Staff set December 20, then revised it to December 22. The rider had requested December 21. |
+| [Calendar](review-3-calendar.png) | Selecting the December 22 estimate counted one bike and opened BB-0003. Each category uses its own date and label. |
+| [Pick up](review-3-history.png) | Staff recorded a loose fitting, an adjustment and a $0 fee. A separate bike was declined. After another restart History held both closed records and the desk held one pending bike. |
+
+![Completed repair with pickup details in History](review-3-history.png)
+
+### What could fail
+
+A stale tab can offer an action after another employee has closed the job. Flask locks the write transaction, rereads the saved row and checks the same action policy used to display the buttons. SQLite also enforces transitions. The [direct request tests](test_workflow.py) tried to complete a pending job with valid completion fields, then compared every stored value before and after the rejection. The server returned 422 and the row stayed unchanged. Tests also covered missing estimates, invalid fees, final states and a paid repair of $45.09.
+
+The inline predicate and the shared policy agreed across 32 combinations of state, estimate presence and action. Sharing one function keeps the buttons and server consistent. The [browser check](browser_check.py) also checked horizontal overflow at five widths from 320 to 1280 pixels. These are emulated widths on a desktop.
+
+### Scope and authorship
+
+I chose separate History, calendar counts, editable estimates after acceptance and mandatory completion details with a zero-fee option. Codex wrote and tested the implementation. The kit’s optional follow-up flag was deferred under the finishing-period rule. The project is solo. The simulated brief and automated tests do not establish human feedback or final customer acceptance.
+
+Use fictional records only. A completed repair means the work is finished. There is no collection timestamp, payment processing or public rider access. History shows the final record without a log of previous estimates.
+
 ## Review 2 — First Working Slice
 
 [Run the app](#run-locally) · [Flask source](app.py) · [Test output](review-2-checks.txt) · [Customer notes](customer-kit/CUSTOMER-NOTES.md)
@@ -35,7 +69,7 @@ python -m venv .venv
 
 Open http://127.0.0.1:5182 locally. On Linux or macOS use python3 and .venv/bin/python instead. Use fictional data only. Ctrl+C stops the app. Run the last command again to reopen the same instance/shop.sqlite file. Keep this staff prototype on loopback.
 
-Run the following from the same folder. The optional browser check uses installed Google Chrome, launches a separate server on port 5183 with temporary records and refreshes the screenshot.
+Run the following from the same folder. The optional browser check uses installed Google Chrome, launches a separate server on port 5183 with temporary records and refreshes the Review 3 screenshots.
 
 ~~~powershell
 .venv\Scripts\python.exe -m pytest -q

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+<div class="month"><a href="?month={{previous.strftime('%Y-%m')}}" aria-label="Previous month">←</a>
+<h2>{{first.strftime('%B %Y')}}</h2>
+<a href="?month={{following.strftime('%Y-%m')}}" aria-label="Next month">→</a>
+<a href="/calendar">Today</a></div>
+<div class="calendar">
+{% for name in ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] %}<b>{{name}}</b>{% endfor %}
+{% for week in weeks %}{% for n in week %}
+{% if n %}
+{% set d=first.replace(day=n) %}
+<div class="cell {{'today' if now==d}}">
+<strong><span>{{d.strftime('%a')}} </span>{{n}}</strong>
+{% for k,label in dates.items() %}
+{% set num=counts[k,d.isoformat()] %}
+{% if num %}<a class="{{k}}" href="/?kind={{k}}&day={{d}}#queue" aria-label="{{d}} {{label}} {{num}}">{{label}} <b>{{num}}</b></a>{% endif %}
+{% endfor %}
+</div>{% else %}<div class="blank"></div>{% endif %}
+{% endfor %}{% endfor %}
+</div>
+<p>Includes History. A single bike can appear on multiple dates. Preferences and estimates do not reserve appointments.</p>
+</section>
+{% endblock %}

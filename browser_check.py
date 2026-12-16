@@ -61,7 +61,7 @@ if __name__ == "__main__":
             assert page.inner_text(".receipt h2") == "BB-0003"
             page.reload()
             assert page.locator("summary").count() == 3
-            page.screenshot(path="review-2.png", full_page=True)
+            page.screenshot(path="review-3-queue.png", full_page=True)
         with server(path):
             page.goto(url)
             page.fill("[name=q]", "BB-0003")
@@ -76,4 +76,41 @@ if __name__ == "__main__":
                 assert page.locator(".search button").bounding_box()["height"] < 50, width
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
             print("PASS: browser intake, invalid form focus, refresh, process restart, tag lookup, keyboard expansion, widths 1280/768/390/320")
+            page.set_viewport_size({"width":1280, "height":1000})
+            page.click("button:text-is('Accept repair')")
+            page.wait_for_selector("input[name=estimate_day]")
+            assert "Estimate required" in page.inner_text(".receipt")
+            for day in ["2026-12-20", "2026-12-22"]:
+                page.fill("input[name=estimate_day]", day)
+                page.click(".estimate button")
+                page.wait_for_selector(".finish")
+                assert page.input_value("input[name=estimate_day]") == day
+            page.fill("[name=diagnosis]", "Loose fitting")
+            page.fill("[name=work_done]", "Adjusted fitting")
+            page.fill("[name=fee]", "0")
+            page.click(".finish button")
+            page.wait_for_selector("text=Pickup summary")
+            assert "$0.00" in page.inner_text(".inside")
+            page.goto(url + "/inquiries/2")
+            page.once("dialog", lambda dialog: dialog.accept())
+            page.click("button:text-is('Decline')")
+            page.wait_for_selector(".badge.declined")
+            page.goto(url + "/calendar?month=2026-12")
+            page.screenshot(path="review-3-calendar.png", full_page=True)
+            page.click("[aria-label='2026-12-22 Estimated 1']")
+            page.wait_for_selector("summary")
+            assert page.locator("summary").count() == 1 and "BB-0003" in page.inner_text("summary")
+        with server(path):
+            page.goto(url + "/history")
+            assert page.locator("summary").count() == 2
+            page.click("#record-3 summary")
+            assert "Adjusted fitting" in page.inner_text("#record-3")
+            page.screenshot(path="review-3-history.png", full_page=True)
+            for route in ["/history", "/calendar?month=2026-12", "/inquiries/3", "/"]:
+                page.goto(url + route)
+                for width in (1280, 960, 768, 390, 320):
+                    page.set_viewport_size({"width":width, "height":844})
+                    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (route,width)
+            assert page.locator("summary").count() == 1
+            print("PASS: acceptance, revised estimate, free repair, decline, filtered calendar, History after second restart and responsive pages")
         browser.close()

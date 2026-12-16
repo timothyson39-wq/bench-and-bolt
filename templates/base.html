@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% if saved %}{{tag(saved.id)}} · {% endif %}Bench &amp; Bolt | {{view}}</title>
+<link rel="stylesheet" href="{{url_for('static',filename='desk.css')}}">
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="/"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M20 0 38 10V30L20 40 2 30V10Z"/><path fill="#192b29" d="M24 4 9 23h10l-3 13 15-20H21Z"/></svg>Bench &amp; Bolt</a>
+<span class="date">{{today}}</span><span class="local">Staff desk</span></div></header>
+<main class="wrap">
+<nav>{% for label,path in [('Repair desk','/'),('Calendar','/calendar'),('History','/history')] %}<a href="{{path}}" {% if view==label %}aria-current="page"{% endif %}>{{label}}</a>{% endfor %}</nav>
+<div class="hero"><div><h1>{{view}}</h1><p>{{ {'Calendar':'Select a count to see the matching repairs.', 'History':'Look up completed and declined repairs.', 'Repair desk':'Register walk-ins and manage active repairs.'}[view] }}</p>{% if view=='Repair desk' %}<a class="jump" href="#queue">Jump to queue ↓</a>{% endif %}</div>
+<img src="/static/bike.svg" alt="" width="240" height="114"></div>
+{% block content %}{% endblock %}
+<footer>Bench &amp; Bolt &nbsp; / &nbsp; Local prototype · Fictional records only</footer>
+</main></body></html>
