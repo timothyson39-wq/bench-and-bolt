@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% if saved %}{{tag(saved.id)}} · {% endif %}Bench &amp; Bolt | Repair desk</title>
+<link rel="stylesheet" href="{{url_for('static',filename='desk.css')}}">
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="/"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M20 0 38 10V30L20 40 2 30V10Z"/><path fill="#192b29" d="M24 4 9 23h10l-3 13 15-20H21Z"/></svg>Bench &amp; Bolt</a>
+<span class="date">{{today}}</span><span class="local">Staff desk</span></div></header>
+<main class="wrap">
+<div class="hero"><div><h1>Repair desk</h1><p>Register walk-ins and track incoming bikes.</p><a class="jump" href="#queue">Jump to queue ↓</a></div>
+<img src="/static/bike.svg" alt="" width="240" height="114"></div>
+{% if saved %}
+<section class="receipt" role="status">
+<div><small>Request saved</small><h2>{{tag(saved.id)}}</h2></div>
+<div><strong>{{saved.rider}} · {{saved.bike_type|title}} bike{% if saved.model %} · {{saved.model}}{% endif %}</strong>
+<p>{{saved.status}} · Write the ID on the bike tag before inspection.</p></div>
+<a href="/">Done</a></section>
+{% endif %}
+{% macro error(field) %}{% if field in errors %}<span class="error" id="{{field}}-error">{{errors[field]}}</span>{% endif %}{% endmacro %}
+{% macro attrs(field) %}{% if field in errors %}aria-invalid="true" aria-describedby="{{field}}-error" {% if field == errors|first %}autofocus{% endif %}{% endif %}{% endmacro %}
+<div class="grid">
+<section class="card"><h2>New walk-in</h2>
+<p class="hint">Use fictional names only. Leave out contact details.</p>
+<form action="/inquiries" method="post" novalidate>
+{% if errors %}<p role="alert" class="error">Request not saved. Check the highlighted fields.</p>{% endif %}
+<label for="rider">Rider name</label>
+<input id="rider" name="rider" required maxlength="80" placeholder="e.g. Alex Kim" value="{{data.rider}}" {{attrs('rider')}}>{{error('rider')}}
+<fieldset><legend>Bike type</legend><div class="types">
+{% for b in bikes %}<label><input type="radio" name="bike_type" value="{{b}}" required {% if data.bike_type==b %}checked{% endif %} {% if loop.first %}{{attrs('bike_type')}}{% endif %}><span>{{b|title}}</span></label>{% endfor %}
+</div>{{error('bike_type')}}</fieldset>
+<label for="model">Bike model <em>Optional</em></label>
+<input id="model" name="model" maxlength="100" placeholder="e.g. Trek Domane" value="{{data.model}}" {{attrs('model')}}>{{error('model')}}
+<label for="problem">Problem <em>240 characters max</em></label>
+<textarea id="problem" name="problem" required rows="3" maxlength="240" placeholder="What needs attention?" {{attrs('problem')}}>{{data.problem}}</textarea>{{error('problem')}}
+<label for="preferred_day">Preferred day <em>Optional</em></label>
+<input id="preferred_day" type="date" name="preferred_day" value="{{data.preferred_day}}" aria-description="A preference only. No appointment is booked." {{attrs('preferred_day')}}>{{error('preferred_day')}}
+<p class="hint">A preference only. No appointment is booked.</p>
+<button class="save">Register request <span aria-hidden="true">→</span></button></form>
+</section>
+<section class="card queue" id="queue"><h2>Repair queue <span class="count">{{count}}</span></h2>
+<form class="search" action="/#queue" role="search">
+<input type="search" aria-label="Search by rider name or request ID" name="q" value="{{q}}" placeholder="Rider name or request ID">
+<button>Search</button></form>
+{% if q %}<p>{{rows|length}} results for “{{q}}” · <a href="/#queue">Clear search</a></p>{% endif %}
+{% for r in rows %}
+<details {% if saved and saved.id==r.id %}open{% endif %}>
+<summary><span class="number">{{tag(r.id)}}</span><span class="who"><strong>{{r.rider}}</strong><small>{{r.bike_type|title}} bike{% if r.model %} · {{r.model}}{% endif %}</small></span><span class="badge">{{r.status}}</span></summary>
+<div class="inside"><b>Problem</b><p>{{r.problem}}</p>
+<dl><dt>Registered</dt><dd>{{r.registered_at|local_time}}</dd><dt>Preferred day</dt><dd>{{r.preferred_day|day}}</dd></dl>
+<a href="{{url_for('receipt',number=r.id)}}">View tag receipt</a></div>
+</details>
+{% else %}
+<div class="empty">{% if q %}<h3>No matching repairs</h3><p>Check the name or try a full tag ID like BB-0042.</p>
+{% else %}<div class="ticket" aria-hidden="true">BB-0001</div><h3>No walk-ins yet</h3><p>Register a bike to create its tag and add it here.</p>{% endif %}</div>
+{% endfor %}
+</section></div>
+<footer>Bench &amp; Bolt &nbsp; / &nbsp; Local prototype · Fictional records only</footer>
+</main></body></html>

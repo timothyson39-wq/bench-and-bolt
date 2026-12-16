@@ -22,7 +22,7 @@ team. Replace Pending only after a real team decision or observed result.
 
 ## Change request: Not introduced
 
-- First working slice and actual check links: Not yet evidenced.
+- First working slice verified for intake and lookup. See [Review 2](../README.md#review-2--first-working-slice) and [checks](../review-2-checks.txt).
 - Change introduced / team impact estimate: Pending.
 - Implement / defer decision and reason: Pending.
 - Customer's simulated scope agreement: Pending.

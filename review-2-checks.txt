@@ -1,0 +1,7 @@
+..........                                                               [100%]
+10 passed in 0.68s
+ * Serving Flask app 'app'
+ * Debug mode: off
+ * Serving Flask app 'app'
+ * Debug mode: off
+PASS: browser intake, invalid form focus, refresh, process restart, tag lookup, keyboard expansion, widths 1280/768/390/320

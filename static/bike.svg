@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 114">
+<g stroke="#183a34" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path d="M8 106H228M12 43H44M32 33H61M5 54H17" stroke-width="2" stroke="#a2b2a5"/>
+<g id="wheel" transform="translate(55 72)">
+<circle r="33" stroke-width="5"/><circle r="28" stroke-width="1"/>
+<path d="M0-28V28M-28 0H28M-20-20L20 20M20-20L-20 20M-11-26L11 26M11-26L-11 26M-26-11L26 11M-26 11L26-11" opacity=".32"/>
+</g><use href="#wheel" x="128"/>
+<path d="M55 72 90 28 151 28 110 77 55 72M90 28 109 76M152 28 183 72" stroke-width="7"/>
+<path d="M55 72 90 28 151 28 110 77 55 72M90 28 109 76M152 28 183 72" stroke-width="3.5" stroke="#b6df4e"/>
+<path d="M92 32 84 11M157 34 145 13H168Q181 13 177 23Q175 28 168 28" stroke-width="4"/>
+<path fill="#183a34" d="M69 7Q68 17 85 13L101 10Q99 6 69 7"/>
+<circle cx="109" cy="76" r="9" stroke-width="3" fill="#f5f6ef"/>
+<path d="M52 69 109 67M54 75 108 85M109 76 119 87H126" stroke-width="2"/>
+<path d="M101 42 109 58" stroke-width="6" stroke="#d56239"/>
+</g></svg>
