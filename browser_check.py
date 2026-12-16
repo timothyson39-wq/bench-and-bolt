@@ -61,7 +61,7 @@ if __name__ == "__main__":
             assert page.inner_text(".receipt h2") == "BB-0003"
             page.reload()
             assert page.locator("summary").count() == 3
-            page.screenshot(path="review-3-queue.png", full_page=True)
+            page.screenshot(path=Path(folder) / "review-3-queue.png", full_page=True)
         with server(path):
             page.goto(url)
             page.fill("[name=q]", "BB-0003")
@@ -96,7 +96,7 @@ if __name__ == "__main__":
             page.click("button:text-is('Decline')")
             page.wait_for_selector(".badge.declined")
             page.goto(url + "/calendar?month=2026-12")
-            page.screenshot(path="review-3-calendar.png", full_page=True)
+            page.screenshot(path=Path(folder) / "review-3-calendar.png", full_page=True)
             page.click("[aria-label='2026-12-22 Estimated 1']")
             page.wait_for_selector("summary")
             assert page.locator("summary").count() == 1 and "BB-0003" in page.inner_text("summary")
@@ -105,8 +105,23 @@ if __name__ == "__main__":
             assert page.locator("summary").count() == 2
             page.click("#record-3 summary")
             assert "Adjusted fitting" in page.inner_text("#record-3")
-            page.screenshot(path="review-3-history.png", full_page=True)
-            for route in ["/history", "/calendar?month=2026-12", "/inquiries/3", "/"]:
+            page.screenshot(path=Path(folder) / "review-3-history.png", full_page=True)
+            page.click("#record-3 .permalink")
+            page.wait_for_selector(".slip")
+            assert "BB-0003" in page.inner_text(".slip")
+            assert "$0.00" in page.inner_text(".slip")
+            assert "Sam Lee" not in page.content() and "BB-0002" not in page.content()
+            assert not page.locator("form").count()
+            page.set_viewport_size({"width":960, "height":900})
+            page.screenshot(path="review-4-receipt.png", full_page=True)
+            page.emulate_media(media="print")
+            assert not page.locator("nav").is_visible()
+            assert not page.locator(".slip button").is_visible()
+            assert page.locator(".slip").is_visible()
+            assert page.pdf(format="Letter").startswith(b"%PDF")
+            page.emulate_media(media="screen")
+            print("PASS: isolated BB-0003 receipt after restart, zero fee, print layout and PDF generation")
+            for route in ["/inquiries/3/receipt", "/history", "/calendar?month=2026-12", "/inquiries/3", "/"]:
                 page.goto(url + route)
                 for width in (1280, 960, 768, 390, 320):
                     page.set_viewport_size({"width":width, "height":844})

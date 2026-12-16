@@ -165,6 +165,10 @@ def create_app(database=None):
     def receipt(number):
         return queue(saved=lookup(number))
 
+    @app.get("/inquiries/<int:number>/receipt")
+    def print_receipt(number):
+        return render_template("receipt.html", saved=lookup(number), view="Repair receipt")
+
     @app.post("/inquiries/<int:number>/<action>")
     def update(number, action):
         db = connection()

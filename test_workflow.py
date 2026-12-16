@@ -83,3 +83,29 @@ def test_inline_vs_shared_policy():
                           or (status == "Accepted" and action == "estimate")
                           or (status == "Accepted" and action == "complete" and bool(estimate)))
                 assert inline == allowed(dict(status=status, estimate_day=estimate), action)
+
+
+def test_receipt_isolation_and_states(desk):
+    client, read = desk
+    client.post("/inquiries", data=dict(job, rider="Rider B", problem="Different problem"))
+
+    def slip():
+        result = client.get("/inquiries/1/receipt")
+        assert result.status_code == 200
+        for missing in ("Rider B", "BB-0002", "Different problem", "<form"):
+            assert missing not in result.text
+        for item in ("BB-0001", "Rider A", "Model not recorded", read()["status"]):
+            assert item in result.text
+        return result.text
+
+    assert "No appointment" in slip()
+    client.post("/inquiries/1/accept")
+    assert "Estimate required" in slip()
+    client.post("/inquiries/1/estimate", data={"estimate_day":"2026-12-19"})
+    assert "Dec 19, 2026" in slip()
+    client.post("/inquiries/1/complete", data=repair)
+    assert "$45.09" in slip() and "Adjusted fitting" in slip()
+    client.post("/inquiries/2/decline")
+    declined = client.get("/inquiries/2/receipt").text
+    assert "No repair is scheduled" in declined and "Final fee" not in declined
+    assert client.get("/inquiries/999/receipt").status_code == 404

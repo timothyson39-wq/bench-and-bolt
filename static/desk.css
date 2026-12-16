@@ -141,3 +141,19 @@ details{scroll-margin-top:18px}
 .cell a{padding:10px}
 }
 @media(max-width:430px){.filters{grid-template-columns:1fr}.month a:last-child{margin:0}dl{grid-template-columns:90px 1fr}}
+
+.printview{max-width:740px}
+.sliphead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px dashed #99ab9d;padding-bottom:16px;margin-bottom:18px}
+.sliphead small{text-transform:uppercase;letter-spacing:2px;font-weight:700}
+.sliphead h2{font:700 32px Consolas,monospace}
+.slip dl{gap:14px;grid-template-columns:30% minmax(0,1fr);border-bottom:1px dashed #99ab9d;padding-bottom:20px}
+.slip dd{white-space:pre-wrap}
+.slip .actions{margin:22px 0 0}
+@media print{
+  .printview nav,.printview .actions,.printview .hero img,.bar .date,.bar .local,.brand svg{display:none}
+  body,header,.brand,.slip .badge{background:white;color:black}
+  .printview,.bar{width:100%;max-width:none}
+  .slip{padding:0;border:none;box-shadow:none}
+  .sliphead,.slip dd{break-inside:avoid}
+  .printview h1{font-size:26px}
+}
