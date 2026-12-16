@@ -1,0 +1,13 @@
+Rejected without mutation - blank problem
+Rejected without mutation - unsupported type
+Rejected without mutation - 241 characters
+Distinct IDs for the same rider with optional fields blank
+Rejected without mutation - skip review
+Rejected without mutation - reopen declined
+Rejected without mutation - missing estimate
+Rejected without mutation - missing diagnosis
+Rejected without mutation - missing work
+Rejected without mutation - missing fee
+Rejected without mutation - edit completed
+Reopened database - all four statuses, revised estimate and zero fee preserved
+PASS - SQLite 3.53.1
